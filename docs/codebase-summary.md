@@ -17,18 +17,22 @@ learn-locomotive-gsap/
 │   │   ├── globals.css
 │   │   └── favicon.ico
 │   └── components/
+│       ├── Demo/
+│       │   ├── Demo.tsx              # ACTIVE (476 lines)
+│       │   └── styles.module.css
 │       ├── LearnGsap/
-│       │   ├── LearnGsap.tsx        # active (325 lines)
+│       │   ├── LearnGsap.tsx         # inactive (339 lines)
 │       │   └── styles.module.css
 │       └── LearnLocomotiveScroll/
 │           ├── LearnLocomotiveScroll.tsx  # inactive (22 lines)
-│           └── styles.module.css          # empty
+│           └── styles.module.css
 ├── public/
-│   └── images/                 # 8 Vietnam landscape photos
+│   ├── images/                       # 12 images (photos + content assets)
+│   └── svg/                          # ngoi-sao.svg
 ├── docs/
 ├── plans/
 ├── package.json
-├── next.config.ts              # minimal, no custom options
+├── next.config.ts
 ├── tsconfig.json
 ├── postcss.config.mjs
 ├── eslint.config.mjs
@@ -41,11 +45,24 @@ learn-locomotive-gsap/
 
 ### `src/app/layout.tsx`
 
-Root layout. Applies Roboto Slab font (weights 400/700, latin + vietnamese subsets) to `<html>`. Geist and Geist_Mono are imported but not applied.
+Root layout (server component). Loads two fonts via `next/font/google`:
+- `Roboto_Slab` (weights 400/700, latin + vietnamese subsets)
+- `Bitter` (weights 400/700, latin + vietnamese subsets)
+
+`<html>` has `h-full antialiased` classes. `<body>` has `min-h-full flex flex-col overflow-hidden`.
 
 ### `src/app/page.tsx`
 
-Client component. Renders `<LearnGsap />`. `<LearnLocomotiveScroll />` is commented out.
+Client component (`"use client"`). Renders `<Demo />`. Initializes Locomotive Scroll via dynamic import in `useEffect` to avoid SSR issues:
+
+```tsx
+useEffect(() => {
+  (async () => {
+    const LocomotiveScroll = (await import("locomotive-scroll")).default;
+    new LocomotiveScroll();
+  })();
+}, []);
+```
 
 ### `src/app/globals.css`
 
@@ -55,57 +72,76 @@ Tailwind v4 import (`@import "tailwindcss"`). CSS variables for background/foreg
 
 ## Components
 
-### `LearnGsap`
+### `Demo` (ACTIVE)
+
+**Path**: `src/components/Demo/Demo.tsx`
+
+**Purpose**: Current main demo. Two-section layout with GSAP ScrollTrigger animations.
+
+**Refs**:
+- `containerRef` — outer container
+- `img1Ref`, `img2Ref`, `img3Ref` — photo card images in Section 1
+- `lineRef` — horizontal line element in Section 2
+- `starRef` — star SVG element in Section 2
+- `section2Ref` — Section 2 ScrollTrigger target
+
+**Plugin registration**: `gsap.registerPlugin(ScrollTrigger)` at module level (outside component).
+
+**Animation context**: Single `gsap.context()` wrapping all animations, reverted in `useLayoutEffect` cleanup.
+
+**Section 1 — Content Reveal**:
+- Vietnamese content: "Dùng Địch Đánh Địch" / "Đỉnh Cao Của Chiến Lược Thâm Nhập"
+- Mobile + desktop layouts rendered conditionally
+- 3 photo cards (cm-12-1.png, cm-12-2.jpg, cm-12-3.jpg), each with a `ghim.png` pin overlay
+- Text lines animate with `gsap.fromTo`, alternating left (`x: -100`) and right (`x: 100`) start positions
+- Images animate with scale from 0 to 1 + `elastic.out` easing for bounce effect
+- Pin overlay image animates separately with its own bounce timing
+
+**Section 2 — ScrollTrigger Line + Star**:
+- `lineRef` expands from partial width to full width, triggered on scroll
+- `starRef` (ngoi-sao.svg) appears with `back.out` easing
+- Profile section with avatar and text below the animated elements
+- `scrollTrigger` trigger on `section2Ref`
+
+**Cleanup**: Single `ctx.revert()` in `useLayoutEffect` return.
+
+---
+
+### `LearnGsap` (INACTIVE)
 
 **Path**: `src/components/LearnGsap/LearnGsap.tsx`
 
-**Purpose**: GSAP ScrollTrigger demo with 3 full-screen slides.
+**Purpose**: 3-slide GSAP ScrollTrigger demo. Not imported anywhere.
 
-**Refs**:
-- `wrapperRef` - outer `data-scroll-container` div
-- `slideIntroRef` / `textSlideIntroRef` - intro slide container and animated text block
-- `slideContent1Ref` - content slide 1 ScrollTrigger target
-- `textContent1Ref` through `textContent5Ref` - staggered text lines
-- `imageContent2Ref`, `imageContent3Ref`, `imageContent4Ref` - rotating image panels
+**Refs**: `wrapperRef`, `slideIntroRef`, `textSlideIntroRef`, `slideContent1Ref`, `textContent1-5Ref`, `imageContent2-4Ref`
 
 **Animation context 1 (ctxIntro)**:
 - `gsap.fromTo` on `textSlideIntroRef`: enters from `{x:-150, y:50, scale:0.5, rotation:-10, opacity:0}` with `back.out(1.7)`
-- On complete: registers scroll-out `gsap.to` with `scrub:true`, trigger=`slideIntroRef`, `start:"top top"`, `end:"bottom top"`
+- On complete: registers scroll-out `gsap.to` with `scrub:true`
 
 **Animation context 2 (ctxContent1)**:
-- `gsap.set` initializes images to `{scale:0, opacity:0}` and text to `{x:-200, opacity:0}`
-- Timeline: `toggleActions:"play none none reverse"`, `start:"top 80%"`, `end:"bottom 20%"`
-- Text items animate in sequence `+=0.1` apart with `power3.out`
-- Image panels animate concurrently with paired text item via `"<"` position, `back.out(1.4)`, `rotation:60`
+- `gsap.set` initializes images and text to hidden state
+- Timeline with `toggleActions:"play none none reverse"`, sequential text reveals + parallel image reveals
 
-**Cleanup**: `ctxIntro.revert()` and `ctxContent1.revert()` in `useLayoutEffect` return.
+**Slides**: Intro (cat-ba.jpg), Content 1 (thanh-pho-ho-chi-minh.jpg + 3 image panels), Slide 3 (vinh-ha-long.jpg)
 
-**Slides**:
-1. **Intro** (bg-blue-500): cat-ba.jpg + Vietnamese text overlay
-2. **Content 1** (bg-green-500): thanh-pho-ho-chi-minh.jpg background, left staggered text, right 3 overlapping image panels (nhat-ban.jpg, nui-tuyet.jpg, cau-vang.jpg)
-3. **Slide 3** (bg-red-500): vinh-ha-long.jpg, no animation
+---
 
-**Vietnamese text content**:
-- Intro: "Dùng địch đánh địch", "Đỉnh cao của chiến lược thâm nhập"
-- Content 1: "Thế lực thù địch đã dùng", "14 Tấn tiền giả", "Mật mã điện đài", "Hệ thống con dấu", "Một kế hoạch tinh vi"
-
-### `LearnLocomotiveScroll`
+### `LearnLocomotiveScroll` (INACTIVE)
 
 **Path**: `src/components/LearnLocomotiveScroll/LearnLocomotiveScroll.tsx`
 
-**Purpose**: Basic Locomotive Scroll parallax speed demo.
-
-Two divs with `data-scroll` + `data-scroll-speed` (2 and 1) in a full-height section. No Locomotive Scroll instance initialization in the component. Currently commented out in `page.tsx`.
+Two divs with `data-scroll` + `data-scroll-speed` attributes. No Locomotive Scroll instance. Not imported anywhere.
 
 ---
 
 ## Styling
 
-**Tailwind CSS v4**: Auto-configured via PostCSS. No `tailwind.config.js` required.
+**Tailwind CSS v4**: Auto-configured via PostCSS.
 
-**CSS Modules**: `LearnGsap/styles.module.css` defines `textSlideIntroRefShadow` for intro text. `LearnLocomotiveScroll/styles.module.css` is empty.
+**CSS Modules**: Each component has a `styles.module.css`.
 
-**Fonts**: Roboto Slab with Vietnamese subset applied globally.
+**Fonts**: Roboto Slab and Bitter with Vietnamese subsets applied globally.
 
 ---
 
@@ -115,14 +151,24 @@ Two divs with `data-scroll` + `data-scroll-speed` (2 and 1) in a full-height sec
 
 | File | Usage |
 |---|---|
-| cat-ba.jpg | Slide Intro background |
-| thanh-pho-ho-chi-minh.jpg | Slide Content 1 background |
-| nhat-ban.jpg | Slide Content 1 image panel 1 |
-| nui-tuyet.jpg | Slide Content 1 image panel 2 |
-| cau-vang.jpg | Slide Content 1 image panel 3 |
-| vinh-ha-long.jpg | Slide 3 background |
-| ha-noi.jpg | Not currently used |
-| suong-mu.jpg | Not currently used |
+| cm-12-1.png | Demo Section 1 — photo card 1 |
+| cm-12-2.jpg | Demo Section 1 — photo card 2 |
+| cm-12-3.jpg | Demo Section 1 — photo card 3 |
+| ghim.png | Demo Section 1 — pin overlay on each photo card |
+| cat-ba.jpg | LearnGsap Slide Intro (inactive) |
+| thanh-pho-ho-chi-minh.jpg | LearnGsap Slide Content 1 bg (inactive) |
+| nhat-ban.jpg | LearnGsap image panel (inactive) |
+| nui-tuyet.jpg | LearnGsap image panel (inactive) |
+| cau-vang.jpg | LearnGsap image panel (inactive) |
+| vinh-ha-long.jpg | LearnGsap Slide 3 (inactive) |
+| ha-noi.jpg | Not used |
+| suong-mu.jpg | Not used |
+
+`public/svg/`:
+
+| File | Usage |
+|---|---|
+| ngoi-sao.svg | Demo Section 2 — star reveal animation |
 
 ---
 

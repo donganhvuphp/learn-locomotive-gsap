@@ -3,14 +3,14 @@
 **Project**: learn-locomotive-gsap
 **Version**: 0.1.0
 **Type**: Learning / experimentation
-**Status**: Early development
+**Status**: Active development
 **Last Updated**: 2026-03-25
 
 ---
 
 ## Overview
 
-A Next.js sandbox for exploring scroll-driven animation techniques using GSAP ScrollTrigger and Locomotive Scroll. Vietnamese landscape photography is used as visual content.
+A Next.js sandbox for exploring scroll-driven animation techniques using GSAP ScrollTrigger and Locomotive Scroll. Vietnamese content and photography are used as visual material.
 
 This is not a production application. The purpose is to learn animation patterns applicable to future projects.
 
@@ -27,27 +27,31 @@ This is not a production application. The purpose is to learn animation patterns
 
 ## Product Development Requirements
 
-### P1 - Core (done)
+### P1 - Core
 
 | ID | Requirement | Status |
 |---|---|---|
-| P1-01 | GSAP ScrollTrigger demo with multiple slides | Done |
-| P1-02 | Intro slide: text enter + scroll-out animation with scrub | Done |
-| P1-03 | Content slide: staggered text reveals from left | Done |
-| P1-04 | Content slide: image reveals with rotation + scale | Done |
-| P1-05 | Locomotive Scroll basic speed demo | Done (inactive) |
-| P1-06 | Proper GSAP cleanup via `gsap.context().revert()` | Done |
-| P1-07 | Next.js Image optimization for all assets | Done |
+| P1-01 | GSAP ScrollTrigger demo with multiple sections | Done |
+| P1-02 | Text entrance animations with alternating fromTo directions | Done |
+| P1-03 | Image entrance: scale + elastic bounce easing | Done |
+| P1-04 | Pin/overlay image bounce effect on image entrance | Done |
+| P1-05 | Mobile + desktop responsive conditional rendering | Done |
+| P1-06 | Section 2: ScrollTrigger-driven horizontal line expansion | Done |
+| P1-07 | Section 2: Star SVG reveal with back.out easing | Done |
+| P1-08 | Locomotive Scroll initialized in page.tsx (dynamic import) | Done |
+| P1-09 | Proper GSAP cleanup via single `gsap.context().revert()` | Done |
+| P1-10 | Next.js Image optimization for all assets | Done |
+| P1-11 | Locomotive Scroll basic speed demo (LearnLocomotiveScroll) | Done (inactive) |
+| P1-12 | 3-slide GSAP demo with scrub + timeline (LearnGsap) | Done (inactive) |
 
 ### P2 - Nice to have
 
 | ID | Requirement | Status |
 |---|---|---|
-| P2-01 | Combine GSAP + Locomotive Scroll in a single demo | Not started |
-| P2-02 | Pin-based animations | Not started |
-| P2-03 | Horizontal scroll section | Not started |
-| P2-04 | Reusable animation hook | Not started |
-| P2-05 | Mobile-responsive animations | Not started |
+| P2-01 | Deep GSAP + Locomotive Scroll integration (ScrollTrigger proxy) | Not started |
+| P2-02 | Horizontal scroll section | Not started |
+| P2-03 | Reusable animation hook (`useGsapTimeline`) | Not started |
+| P2-04 | Additional slides or sections in Demo | In progress |
 
 ### P3 - Future exploration
 

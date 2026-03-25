@@ -8,7 +8,7 @@
 
 ## Overview
 
-A single-page Next.js application using the App Router. Renders one active demo component at a time. No backend, no API routes, no database.
+A single-page Next.js application using the App Router. Renders the `Demo` component as the active view. No backend, no API routes, no database.
 
 ---
 
@@ -19,84 +19,97 @@ Browser
   └── Next.js 16 (App Router, SSR/SSG)
         ├── React 19 (client components)
         ├── GSAP 3.14 + ScrollTrigger
-        ├── Locomotive Scroll 5 (inactive)
+        ├── Locomotive Scroll 5 (initialized in page.tsx)
         ├── Tailwind CSS 4
-        └── next/font (Roboto Slab, Geist)
+        └── next/font (Roboto Slab, Bitter)
 ```
 
 ---
 
 ## Rendering Model
 
-All animation-heavy components are client components (`"use client"`). The root `page.tsx` is also marked client because it directly imports `LearnGsap`.
+`layout.tsx` is a server component (default in App Router). It applies font classNames and wraps content in `<html>` + `<body>`.
 
-`layout.tsx` is a server component (default in App Router). It applies the font className and wraps content in `<html>` + `<body>`.
+`page.tsx` is a client component (`"use client"`) — required for `useEffect` (Locomotive Scroll init) and for importing `Demo`.
 
 ```
 layout.tsx (server)
   └── page.tsx (client)
-        └── LearnGsap (client)
+        └── Demo (client)
 ```
+
+`LearnGsap` and `LearnLocomotiveScroll` are not imported and not part of the render tree.
 
 ---
 
 ## Component Architecture
 
 ```
-src/
-└── components/
-    ├── LearnGsap/           # Active: GSAP ScrollTrigger demo
-    └── LearnLocomotiveScroll/  # Inactive: Locomotive Scroll demo
+src/components/
+├── Demo/                      # ACTIVE — rendered in page.tsx
+├── LearnGsap/                 # inactive — not imported
+└── LearnLocomotiveScroll/     # inactive — not imported
 ```
-
-Only one demo component is rendered at a time. Switching is done manually in `page.tsx` by commenting/uncommenting the import.
 
 ---
 
-## Animation Architecture (LearnGsap)
+## Animation Architecture (Demo)
 
 ```
+module level
+  └── gsap.registerPlugin(ScrollTrigger)
+
 useLayoutEffect (runs after paint)
-  ├── gsap.registerPlugin(ScrollTrigger)
-  ├── gsap.context() → ctxIntro
-  │     ├── gsap.fromTo(textSlideIntroRef)   # entrance animation
-  │     └── gsap.to(textSlideIntroRef)       # scroll-out (scrub)
-  │           └── scrollTrigger on slideIntroRef
-  └── gsap.context() → ctxContent1
-        ├── gsap.set([images], initial state)
-        ├── gsap.set([texts], initial state)
-        └── gsap.timeline()
-              ├── scrollTrigger on slideContent1Ref
-              └── sequential + parallel tweens
+  └── gsap.context() → ctx
+        ├── Section 1 animations
+        │     ├── gsap.fromTo(textRefs...)    # alternating x directions
+        │     ├── gsap.fromTo(img1Ref)        # scale + elastic.out bounce
+        │     ├── gsap.fromTo(img2Ref)        # scale + elastic.out bounce
+        │     ├── gsap.fromTo(img3Ref)        # scale + elastic.out bounce
+        │     └── gsap.fromTo(pinRefs...)     # pin overlay back.out bounce
+        └── Section 2 animations
+              ├── gsap.fromTo(lineRef)        # width expansion, scrub
+              │     └── scrollTrigger on section2Ref
+              └── gsap.fromTo(starRef)        # back.out reveal
+                    └── scrollTrigger on section2Ref
 
 cleanup (return fn)
-  ├── ctxIntro.revert()
-  └── ctxContent1.revert()
+  └── ctx.revert()
 ```
 
-**Two animation styles used**:
-1. **Scrub**: Text exits on scroll proportionally — no timeline, `scrub:true`
-2. **Toggle**: Content slide plays/reverses on enter/leave viewport — `toggleActions:"play none none reverse"`
+**Animation styles used**:
+1. **fromTo + elastic**: Image entrances with elastic.out(1, 0.5) — bouncy feel
+2. **fromTo + back.out**: Pin overlay and star reveal — snappy overshoot
+3. **Scrub**: Line width expands proportionally with scroll position
 
 ---
 
 ## Scroll Architecture
 
-### Current (LearnGsap)
+### Active (page.tsx)
 
-Uses native browser scroll. GSAP ScrollTrigger reads native scroll position. `data-scroll-container` and `data-scroll-section` attributes exist on the DOM but are not active (no Locomotive Scroll instance initialized).
+Locomotive Scroll initialized in `page.tsx` via dynamic import:
 
-### Planned (LearnLocomotiveScroll)
+```tsx
+useEffect(() => {
+  (async () => {
+    const LocomotiveScroll = (await import("locomotive-scroll")).default;
+    new LocomotiveScroll();
+  })();
+}, []);
+```
 
-Locomotive Scroll takes over scrolling by intercepting native scroll events. Requires:
-1. Instance initialized in `useEffect` on the container ref
-2. Integration with GSAP ScrollTrigger via `ScrollTrigger.scrollerProxy()` if combining both
+GSAP ScrollTrigger reads native scroll position for Section 2 triggers. Locomotive Scroll and GSAP ScrollTrigger are not yet proxied together.
+
+### Future: Deep Integration
+
+To fully combine both libraries, `ScrollTrigger.scrollerProxy()` must be configured to forward scroll position from Locomotive Scroll to GSAP. Not yet implemented.
 
 ---
 
 ## Asset Pipeline
 
-Images served from `public/images/` via Next.js static serving. `next/image` provides:
+Images served from `public/images/` and SVGs from `public/svg/` via Next.js static serving. `next/image` provides:
 - Automatic WebP/AVIF conversion
 - Responsive srcset generation
 - Lazy loading (overridden with `loading="eager"` for above-fold images)
@@ -108,32 +121,37 @@ Images served from `public/images/` via Next.js static serving. `next/image` pro
 
 ```
 Tailwind CSS v4 (utility classes)
-  ├── globals.css       # @import "tailwindcss", CSS variables
-  └── styles.module.css # per-component scoped CSS (textSlideIntroRefShadow)
+  ├── globals.css           # @import "tailwindcss", CSS variables
+  └── styles.module.css     # per-component scoped CSS
 ```
 
-No global component library. All layout done with Tailwind utilities inline.
+`layout.tsx` applies `overflow-hidden` on `<body>` to contain scroll behavior.
 
 ---
 
 ## Font Architecture
 
-Roboto Slab loaded via `next/font/google` in `layout.tsx`. Applied as `className` on `<html>`. Includes `vietnamese` subset for correct diacritic rendering.
+Two fonts loaded via `next/font/google` in `layout.tsx`:
+- **Roboto Slab** (weights 400/700, latin + vietnamese subsets)
+- **Bitter** (weights 400/700, latin + vietnamese subsets)
 
-Geist and Geist_Mono are imported but not applied to any element.
+Both applied as `className` on `<html>`. Vietnamese subsets ensure correct diacritic rendering for content text.
 
 ---
 
 ## Data Flow
 
-No external data. All content is hardcoded in JSX. Images are static assets.
+No external data. All content is hardcoded in JSX. Images and SVGs are static assets.
 
 ```
-Static images (public/images/)
-  └── next/image → optimized delivery → browser
+Static assets (public/images/, public/svg/)
+  └── next/image / <img> → optimized delivery → browser
 
 GSAP animations
   └── read DOM refs → animate CSS properties → browser paint
+
+Locomotive Scroll
+  └── initialized in page.tsx → manages scroll behavior
 ```
 
 ---
@@ -141,15 +159,17 @@ GSAP animations
 ## File Serving
 
 ```
-/               → src/app/page.tsx → renders LearnGsap
-/images/*       → public/images/* (static)
-/_next/*        → Next.js compiled assets
+/           → src/app/page.tsx → renders Demo
+/images/*   → public/images/* (static)
+/svg/*      → public/svg/* (static)
+/_next/*    → Next.js compiled assets
 ```
 
 ---
 
-## Known Architectural Notes
+## Architectural Notes
 
-- `wrapperRef` on the outer div uses `data-scroll-container` — this is a Locomotive Scroll attribute left in place even though Locomotive Scroll is inactive. It has no effect on GSAP animations.
-- `data-scroll-section` on each slide div is likewise Locomotive Scroll markup, inert without an active instance.
+- Locomotive Scroll is initialized but not yet proxied to GSAP ScrollTrigger — both run independently.
 - No shared state between components — each demo is fully self-contained.
+- `Demo.tsx` uses a single `gsap.context()` for all animations (vs `LearnGsap` which used two separate contexts).
+- Module-level `gsap.registerPlugin()` is safe in Next.js when the component file is only loaded client-side (via `"use client"` or dynamic import).

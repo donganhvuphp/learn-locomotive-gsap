@@ -10,26 +10,30 @@
 
 Basic GSAP ScrollTrigger demos working in Next.js App Router.
 
-- GSAP ScrollTrigger with `fromTo`, scrub, timelines
-- Staggered text reveals
-- Image reveals with rotation
+- GSAP ScrollTrigger with `fromTo`, scrub, timelines (LearnGsap — inactive reference)
+- Staggered text reveals, image reveals with rotation (LearnGsap)
+- Locomotive Scroll basic data-attribute demo (LearnLocomotiveScroll — inactive reference)
 - Proper cleanup via `gsap.context().revert()`
 - Next.js Image optimization
-- Locomotive Scroll basic data-attribute demo (inactive, ready to enable)
 
 ---
 
-## Phase 2: Combine Libraries (Next)
+## Phase 2: Demo Component + Locomotive Scroll Init (In Progress)
 
-Get GSAP and Locomotive Scroll working together.
+Active work on the `Demo` component and initializing Locomotive Scroll.
 
-- Initialize Locomotive Scroll instance in `LearnLocomotiveScroll`
-- Proxy native scroll to Locomotive Scroll for GSAP ScrollTrigger:
-  ```
-  ScrollTrigger.scrollerProxy(el, { ... })
-  ```
+**Done**:
+- Demo Section 1: Vietnamese-themed content with responsive mobile/desktop layouts
+- Demo Section 1: Text `fromTo` animations with alternating directions
+- Demo Section 1: Image entrance with `elastic.out` bounce + pin overlay `back.out` effect
+- Demo Section 2: ScrollTrigger-driven horizontal line expansion
+- Demo Section 2: Star SVG reveal with `back.out` easing
+- Locomotive Scroll initialized in `page.tsx` via dynamic import
+
+**Remaining**:
+- Additional slides or content sections in Demo
+- Deep GSAP + Locomotive Scroll integration (`ScrollTrigger.scrollerProxy`)
 - Sync ScrollTrigger refresh on Locomotive Scroll update
-- Add smooth-scroll to the GSAP demo
 
 ---
 

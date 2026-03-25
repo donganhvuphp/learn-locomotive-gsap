@@ -2,7 +2,7 @@
 
 A Next.js learning/experimentation project for GSAP animations and Locomotive Scroll.
 
-**Version**: 0.1.0 | **Status**: Early development
+**Version**: 0.1.0 | **Status**: Active development
 
 ---
 
@@ -16,7 +16,7 @@ A Next.js learning/experimentation project for GSAP animations and Locomotive Sc
 | Styling | Tailwind CSS | 4 |
 | Animation | GSAP + ScrollTrigger | 3.14.2 |
 | Smooth scroll | Locomotive Scroll | 5.0.1 |
-| Fonts | Roboto Slab, Geist (via next/font) | - |
+| Fonts | Roboto Slab, Bitter (via next/font) | - |
 
 ---
 
@@ -26,18 +26,23 @@ A Next.js learning/experimentation project for GSAP animations and Locomotive Sc
 learn-locomotive-gsap/
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx          # Root layout with Roboto Slab font
-│   │   ├── page.tsx            # Home page (renders LearnGsap)
+│   │   ├── layout.tsx          # Root layout: Roboto Slab + Bitter fonts, overflow-hidden body
+│   │   ├── page.tsx            # Home page (renders Demo, initializes Locomotive Scroll)
 │   │   ├── globals.css         # Global styles + Tailwind import
 │   │   └── favicon.ico
 │   └── components/
+│       ├── Demo/
+│       │   ├── Demo.tsx        # ACTIVE — two-section GSAP demo (476 lines)
+│       │   └── styles.module.css
 │       ├── LearnGsap/
-│       │   ├── LearnGsap.tsx   # GSAP ScrollTrigger demo (active)
+│       │   ├── LearnGsap.tsx   # INACTIVE — 3-slide GSAP demo (339 lines)
 │       │   └── styles.module.css
 │       └── LearnLocomotiveScroll/
-│           ├── LearnLocomotiveScroll.tsx  # Locomotive Scroll demo (commented out)
+│           ├── LearnLocomotiveScroll.tsx  # INACTIVE — Locomotive Scroll data-attr demo
 │           └── styles.module.css
-├── public/images/              # Vietnam landscape photos
+├── public/
+│   ├── images/                 # Vietnam landscape photos + content images
+│   └── svg/                    # SVG assets (ngoi-sao.svg)
 ├── docs/                       # Project documentation
 ├── package.json
 ├── next.config.ts
@@ -82,45 +87,77 @@ pnpm lint
 
 ---
 
-## Components
+## Active Component: Demo
 
-### LearnGsap (active)
+`src/components/Demo/Demo.tsx` — the current active component rendered in `page.tsx`.
 
-`src/components/LearnGsap/LearnGsap.tsx` - 3-slide GSAP ScrollTrigger demo with Vietnamese-themed content.
+### Section 1: Content Reveal
 
-- **Slide Intro**: Cát Bà image with text animation using `gsap.fromTo` (scale + rotation + opacity), scrub on scroll-out
-- **Slide Content 1**: Ho Chi Minh City background, staggered text slides from left, 3 rotating image reveals
-- **Slide 3**: Static Hạ Long Bay image
+Vietnamese-themed content "Dùng Địch Đánh Địch" / "Đỉnh Cao Của Chiến Lược Thâm Nhập".
 
-Uses `gsap.context()` for cleanup, `useLayoutEffect` for animation setup.
+- Mobile + desktop responsive layouts (conditional rendering)
+- 3 photo cards with `ghim.png` pin overlay on each image
+- Images: `cm-12-1.png`, `cm-12-2.jpg`, `cm-12-3.jpg`
+- GSAP text `fromTo` animations with alternating left/right directions
+- Image entrance: scale + bounce with `elastic.out` easing
+- Pin image bounce effect on entrance
 
-### LearnLocomotiveScroll (inactive)
+### Section 2: ScrollTrigger Line + Star
 
-`src/components/LearnLocomotiveScroll/LearnLocomotiveScroll.tsx` - Basic Locomotive Scroll speed demo using `data-scroll` and `data-scroll-speed` attributes. Commented out in `page.tsx`.
+- Horizontal line expands from partial to full width via ScrollTrigger
+- `ngoi-sao.svg` star appears with `back.out` easing
+- Profile section with avatar and text
+
+### Refs
+
+`containerRef`, `img1Ref`, `img2Ref`, `img3Ref`, `lineRef`, `starRef`, `section2Ref`
 
 ---
 
-## Switching Demos
+## Locomotive Scroll
 
-Edit `src/app/page.tsx`:
+Initialized in `page.tsx` via dynamic import (avoids SSR issues):
 
 ```tsx
-// Uncomment one, comment the other
-<LearnGsap />
-{/* <LearnLocomotiveScroll /> */}
+useEffect(() => {
+  (async () => {
+    const LocomotiveScroll = (await import("locomotive-scroll")).default;
+    new LocomotiveScroll();
+  })();
+}, []);
 ```
+
+---
+
+## Inactive Components
+
+| Component | Description |
+|---|---|
+| `LearnGsap` | 3-slide GSAP ScrollTrigger demo, Vietnamese landscape photos |
+| `LearnLocomotiveScroll` | Basic Locomotive Scroll `data-scroll-speed` demo |
 
 ---
 
 ## Images
 
-Vietnam landscape photos in `public/images/`:
+`public/images/`:
 
-- `cat-ba.jpg` - used in Slide Intro
-- `thanh-pho-ho-chi-minh.jpg` - Slide Content 1 background
-- `nhat-ban.jpg`, `nui-tuyet.jpg`, `cau-vang.jpg` - Slide Content 1 image panels
-- `vinh-ha-long.jpg` - Slide 3
-- `ha-noi.jpg`, `suong-mu.jpg` - not yet used
+| File | Usage |
+|---|---|
+| cm-12-1.png | Demo Section 1 — photo card 1 |
+| cm-12-2.jpg | Demo Section 1 — photo card 2 |
+| cm-12-3.jpg | Demo Section 1 — photo card 3 |
+| ghim.png | Demo Section 1 — pin overlay on each photo card |
+| cat-ba.jpg | LearnGsap Slide Intro background (inactive) |
+| thanh-pho-ho-chi-minh.jpg | LearnGsap Slide 1 background (inactive) |
+| nhat-ban.jpg | LearnGsap Slide 1 image panel (inactive) |
+| nui-tuyet.jpg | LearnGsap Slide 1 image panel (inactive) |
+| cau-vang.jpg | LearnGsap Slide 1 image panel (inactive) |
+| vinh-ha-long.jpg | LearnGsap Slide 3 background (inactive) |
+| ha-noi.jpg | Not currently used |
+| suong-mu.jpg | Not currently used |
+
+`public/svg/`: `ngoi-sao.svg` — star icon used in Demo Section 2.
 
 ---
 
